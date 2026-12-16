@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "orpheagent",
+  "description": "orpheagent, the Hack Club coding buddy, as a Claude Code plugin.",
+  "owner": {
+    "name": "evanxdsouza",
+    "url": "https://github.com/evanxdsouza"
+  },
+  "plugins": [
+    {
+      "name": "orpheagent",
+      "description": "Hack Club coding buddy: personality, modes, project memory, YSWS know-how and Hackatime tracking.",
+      "source": "./plugin",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "orpheagent",
+  "version": "0.1.0",
+  "description": "Hack Club coding buddy for Claude Code: a friendly personality, learn/ship/hack/pro modes, project memory, YSWS know-how and Hackatime tracking.",
+  "author": {
+    "name": "evanxdsouza",
+    "url": "https://github.com/evanxdsouza"
+  },
+  "repository": "https://github.com/evanxdsouza/orpheagent",
+  "keywords": ["hackclub", "hackatime", "ysws"]
+}

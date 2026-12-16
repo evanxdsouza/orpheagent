@@ -1,0 +1,13 @@
+[package]
+name = "orpheagent"
+version = "0.1.0"
+edition = "2021"
+description = "A free, tiny coding agent for Hack Clubbers"
+license = "MIT"
+
+[dependencies]
+serde_json = "1"
+ureq = { version = "2", features = ["json"] }
+
+[profile.release]
+strip = true
