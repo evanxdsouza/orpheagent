@@ -62,6 +62,7 @@ In the chat:
 | `/hack` | hackathon speed: prototype first, polish never |
 | `/pro` | terse, just does it |
 | `/ysws` | what YSWS programs are open right now |
+| `/skills` | which of your skills it found, and where |
 | `/clear` | forgets the chat |
 
 It never asks before running a command or editing a file. Use git, so you can undo anything you don't like.
@@ -72,6 +73,26 @@ It never asks before running a command or editing a file. Use git, so you can un
 - **Counts toward Hackatime.** If you've set up [Hackatime](https://hackatime.hackclub.com), every file orpheagent (or Claude Code, or Codex) reads or writes sends a heartbeat through your `wakatime-cli`, so the time counts.
 - **Knows Hack Club.** [`plugin/skills/hack-club/hackclub.md`](plugin/skills/hack-club/hackclub.md) is its cheat sheet on YSWS rules, free tools and Slack. If something's wrong or missing, send a PR.
 
+## Skills
+
+orpheagent uses [Agent Skills](https://code.claude.com/docs/en/skills), the same `SKILL.md` folders Claude Code and Codex use, with every backend. It looks in these folders, and a project skill wins over a user skill with the same name:
+
+- in your project: `.orpheagent/skills/`, `.claude/skills/`, `.agents/skills/`
+- for you: `~/.config/orpheagent/skills/`, `~/.claude/skills/`, `~/.agents/skills/`
+
+Each skill is a folder with a `SKILL.md` that starts with a `name` and a `description`:
+
+```markdown
+---
+name: deploy
+description: How to deploy this project to Nest. Use when the user wants to ship or deploy.
+---
+
+Run `./deploy.sh`, then check https://my-project.hackclub.app is up.
+```
+
+orpheagent tells the model each skill's name, description and path, and the model reads the `SKILL.md` when one fits. Run `/skills` to see what it found.
+
 ## How it's built
 
 - `src/main.rs`: the chat, modes and system prompt
@@ -79,6 +100,7 @@ It never asks before running a command or editing a file. Use git, so you can un
 - `src/agent.rs`: orpheagent's own agent loop for plain API keys
 - `src/sdk.rs`: Rust ports of the Claude Agent SDK and the Codex SDK. Both spawn their CLI and read its JSON event stream, the same way the TypeScript SDKs do.
 - `src/tools.rs`: the five built-in tools and the Hackatime heartbeat
+- `src/skills.rs`: finds your skills and reads their frontmatter
 - `src/update.rs`: `orpheagent update`, which swaps the binary for the latest release
 - `plugin/`: the Claude Code plugin. Its `context/buddy.md` and Hack Club cheat sheet are built into the binary too, so both stay in sync.
 

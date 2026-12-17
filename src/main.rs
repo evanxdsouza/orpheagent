@@ -1,12 +1,14 @@
 mod agent;
 mod config;
 mod sdk;
+mod skills;
 mod tools;
 mod update;
 
 use agent::{Agent, Api};
 use config::Config;
 use sdk::{ClaudeCode, Codex, Say};
+use skills::Skill;
 use std::io::{self, IsTerminal, Write};
 use std::{env, fs};
 use tools::{today, MEMORY_FILE};
@@ -50,6 +52,7 @@ const HELP: &str = "\
 /pro    terse, just do it
 /buddy  back to the default
 /ysws   what YSWS programs are open right now?
+/skills which of your skills I found, and where
 /clear  forget this chat (project memory stays)
 /quit   bye (Ctrl-D works too)
 ";
@@ -112,16 +115,18 @@ impl Brain {
     }
 }
 
-fn system_prompt(mode: &str) -> String {
+fn system_prompt(mode: &str, skills: &[Skill]) -> String {
     let flavour = MODES.iter().find(|(name, _)| *name == mode).map_or("", |(_, text)| text);
     // no memory file yet just means a fresh project
     let memory = fs::read_to_string(MEMORY_FILE).unwrap_or_default();
     let memory = if memory.trim().is_empty() { "(nothing yet)" } else { memory.trim() };
     let here = env::current_dir().map(|d| d.display().to_string()).unwrap_or_default();
     let (y, m, d) = today();
+    // every backend gets this list: Claude Code under --bare and codex don't look in all these folders
+    let skills = skills::listing(skills);
     format!(
         "{BUDDY}\n\n{flavour}\n\nToday is {y:04}-{m:02}-{d:02}. You're working in {here}.\n\n\
-         ## Hack Club cheat sheet\n{HACK_CLUB}\n## Project memory ({MEMORY_FILE})\n{memory}"
+         ## Hack Club cheat sheet\n{HACK_CLUB}\n{skills}## Project memory ({MEMORY_FILE})\n{memory}"
     )
 }
 
@@ -162,10 +167,12 @@ fn main() {
         model => format!("{} ({model})", config.backend),
     };
     let mut brain = Brain::from(config);
+    let (skills, gripes) = skills::find(&skills::dirs());
+    gripes.iter().for_each(|g| eprintln!("orpheagent: {g}"));
     let task = args.iter().filter(|a| !a.starts_with("--")).cloned().collect::<Vec<_>>().join(" ");
 
     if !task.is_empty() {
-        brain.send(&system_prompt("buddy"), &task).unwrap_or_else(|e| bail(&e));
+        brain.send(&system_prompt("buddy", &skills), &task).unwrap_or_else(|e| bail(&e));
         return;
     }
 
@@ -185,6 +192,14 @@ fn main() {
             "/quit" | "/exit" => break,
             "/help" => {
                 print!("{HELP}");
+                continue;
+            }
+            "/skills" => {
+                if skills.is_empty() {
+                    println!("no skills yet. Put a folder with a SKILL.md in any of these:");
+                    skills::dirs().iter().for_each(|d| println!("  {}", d.display()));
+                }
+                skills.iter().for_each(|s| println!("{}  \x1b[2m{}\x1b[0m\n  {}", s.name, s.path.display(), s.description));
                 continue;
             }
             "/clear" => {
@@ -215,7 +230,7 @@ fn main() {
             }
             text => text.to_string(),
         };
-        if let Err(e) = brain.send(&system_prompt(mode), &prompt) {
+        if let Err(e) = brain.send(&system_prompt(mode, &skills), &prompt) {
             eprintln!("oops: {e}");
         }
     }
