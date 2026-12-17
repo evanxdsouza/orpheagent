@@ -2,6 +2,7 @@ mod agent;
 mod config;
 mod sdk;
 mod tools;
+mod update;
 
 use agent::{Agent, Api};
 use config::Config;
@@ -55,9 +56,11 @@ const HELP: &str = "\
 
 const USAGE: &str = "\
 usage: orpheagent [--setup] [task...]
+       orpheagent update
 
 With no task, starts a chat in the current folder. With a task, does it and exits.
   --setup   pick your backend and key again
+  update    swap this binary for the latest release
 The first run asks which backend to use and saves it (ORPHEAGENT_CONFIG overrides where).
 ";
 
@@ -147,6 +150,10 @@ fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
         print!("{USAGE}");
+        return;
+    }
+    if args == ["update"] {
+        println!("{}", update::update().unwrap_or_else(|e| bail(&e)));
         return;
     }
     let config = load_config(args.iter().any(|a| a == "--setup")).unwrap_or_else(|e| bail(&e));

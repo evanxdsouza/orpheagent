@@ -14,6 +14,8 @@ curl -fsSL https://raw.githubusercontent.com/evanxdsouza/orpheagent/main/install
 
 On Windows, grab `orpheagent-x86_64-pc-windows-msvc.exe` from the latest release. With Rust installed, `cargo install --git https://github.com/evanxdsouza/orpheagent` works anywhere.
 
+To get the newest version later, run `orpheagent update`.
+
 ## Set up
 
 Run `orpheagent` once. It asks which brain to use and for your key, then saves that to `~/.config/orpheagent/config.json`, readable only by you. Run `orpheagent --setup` to change it later.
@@ -77,6 +79,7 @@ It never asks before running a command or editing a file. Use git, so you can un
 - `src/agent.rs`: orpheagent's own agent loop for plain API keys
 - `src/sdk.rs`: Rust ports of the Claude Agent SDK and the Codex SDK. Both spawn their CLI and read its JSON event stream, the same way the TypeScript SDKs do.
 - `src/tools.rs`: the five built-in tools and the Hackatime heartbeat
+- `src/update.rs`: `orpheagent update`, which swaps the binary for the latest release
 - `plugin/`: the Claude Code plugin. Its `context/buddy.md` and Hack Club cheat sheet are built into the binary too, so both stay in sync.
 
 ## Releasing
