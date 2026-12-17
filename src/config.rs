@@ -26,8 +26,8 @@ pub const BACKENDS: [Backend; 7] = [
     Backend {
         name: "claude",
         blurb: "Claude Agent SDK: Claude Code's own tools (needs the claude CLI)",
-        key: Key::Required,
-        key_hint: "Anthropic API key (console.anthropic.com)",
+        key: Key::Optional,
+        key_hint: "Anthropic API key, or press enter to use your Claude Code login",
         base_url: "",
         model: "",
         needs_model: false,

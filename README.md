@@ -20,7 +20,7 @@ Run `orpheagent` once. It asks which brain to use and for your key, then saves t
 
 | backend | what you need | tools it uses |
 |---|---|---|
-| `claude` | the [`claude` CLI](https://code.claude.com) and an Anthropic API key | Claude Code's own (edit, grep, web search, subagents...) |
+| `claude` | the [`claude` CLI](https://code.claude.com), logged in or with an Anthropic API key | Claude Code's own (edit, grep, web search, subagents...) |
 | `codex` | the [`codex` CLI](https://github.com/openai/codex), logged in or with an OpenAI key | Codex's own |
 | `anthropic` | an Anthropic API key | orpheagent's five: bash, read, write, remember, ysws |
 | `openai` | an OpenAI API key | orpheagent's five |
@@ -28,7 +28,7 @@ Run `orpheagent` once. It asks which brain to use and for your key, then saves t
 | `ollama` | [Ollama](https://ollama.com) running locally, no key | orpheagent's five |
 | `custom` | any OpenAI-compatible URL | orpheagent's five |
 
-The `claude` backend needs an API key from [console.anthropic.com](https://console.anthropic.com). Anthropic doesn't let third-party tools use a claude.ai subscription, so orpheagent never does. Got a Claude subscription? Use the plugin below instead.
+With no key, the `claude` backend runs your own Claude Code with whatever you signed in to it with (run `claude` once to sign in); orpheagent never reads or stores that login. Anthropic's rules on third-party tools using a Claude subscription aren't fully clear ([their page](https://code.claude.com/docs/en/legal-and-compliance)), so that's at your own risk. An API key from [console.anthropic.com](https://console.anthropic.com), or the plugin below, has no such question.
 
 Whichever you pick, you still get orpheagent's personality, modes, project memory, Hack Club cheat sheet and Hackatime tracking.
 

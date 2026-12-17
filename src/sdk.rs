@@ -35,15 +35,18 @@ impl ClaudeCode {
 
     pub fn send(&mut self, system: &str, prompt: &str, say: &mut dyn FnMut(Say)) -> Result<(), String> {
         let mut cmd = Command::new("claude");
-        // Anthropic doesn't let third-party tools ride on a claude.ai login. Setting the key alone
-        // isn't enough (the CLI still finds a keychain login), but --bare reads only the key.
-        // It also skips the user's CLAUDE.md and hooks; .orpheagent.md is the memory here.
-        cmd.args(["-p", "--bare", "--output-format", "stream-json", "--verbose"])
+        cmd.args(["-p", "--output-format", "stream-json", "--verbose"])
             .args(["--permission-mode", "bypassPermissions"])
-            .args(["--append-system-prompt", system])
-            .env("ANTHROPIC_API_KEY", &self.key)
-            .env_remove("ANTHROPIC_AUTH_TOKEN")
-            .env_remove("CLAUDE_CODE_OAUTH_TOKEN");
+            .args(["--append-system-prompt", system]);
+        // No key: the unmodified CLI uses whatever login the user gave Claude Code itself; we never
+        // touch it. With a key, setting it alone isn't enough (the CLI still finds a keychain
+        // login), so --bare makes it read only the key, and skips CLAUDE.md and hooks too.
+        if !self.key.is_empty() {
+            cmd.arg("--bare")
+                .env("ANTHROPIC_API_KEY", &self.key)
+                .env_remove("ANTHROPIC_AUTH_TOKEN")
+                .env_remove("CLAUDE_CODE_OAUTH_TOKEN");
+        }
         if !self.model.is_empty() {
             cmd.args(["--model", &self.model]);
         }
