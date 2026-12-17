@@ -18,7 +18,7 @@ jobs:
           - { os: windows-latest, target: x86_64-pc-windows-msvc, ext: .exe }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -26,6 +26,6 @@ jobs:
       - run: cargo build --release --target ${{ matrix.target }}
       - shell: bash
         run: cp target/${{ matrix.target }}/release/orpheagent${{ matrix.ext }} orpheagent-${{ matrix.target }}${{ matrix.ext }}
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: orpheagent-${{ matrix.target }}${{ matrix.ext }}
